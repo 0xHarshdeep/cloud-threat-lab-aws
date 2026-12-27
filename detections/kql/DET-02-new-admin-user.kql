@@ -1,0 +1,7 @@
+AWSCloudTrail
+| where eventSource == "iam.amazonaws.com"
+| where eventName in ("CreateUser", "CreateLoginProfile", "AttachUserPolicy")
+| extend newUser = tostring(requestParameters.userName),
+         policy = tostring(requestParameters.policyArn)
+| summarize Events=make_list(eventName) by newUser, bin(TimeGenerated, 10m)
+| where Events has "CreateUser" and Events has "AttachUserPolicy"

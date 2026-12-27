@@ -1,0 +1,4 @@
+AWSCloudTrail
+| where eventName == "GetObject"
+| summarize gets=count(), objects=dcount(tostring(requestParameters.key)) by userIdentity_arn, bin(TimeGenerated, 5m)
+| where gets >= 20

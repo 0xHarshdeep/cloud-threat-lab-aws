@@ -1,0 +1,6 @@
+// DET-01 Access key created for another user. Source: Sentinel AWSCloudTrail table (schema varies by connector).
+AWSCloudTrail
+| where eventSource == "iam.amazonaws.com" and eventName == "CreateAccessKey"
+| extend actor = tostring(userIdentity.userName), target = tostring(requestParameters.userName)
+| where actor != target
+| project TimeGenerated, actor, target, sourceIPAddress, userAgent

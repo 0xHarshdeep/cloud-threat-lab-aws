@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>IAM privilege-escalation report - {{ report.account_id }}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #1f2328; }
+    h1 { font-size: 1.4rem; }
+    .summary { display: flex; gap: 1.5rem; margin: 1rem 0 2rem; }
+    .stat strong { display: block; font-size: 1.5rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #d0d7de; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+    th { background: #f6f8fa; }
+    .path { margin: 1.5rem 0; padding: 1rem; border: 1px solid #d0d7de; border-radius: 6px; }
+    .cond { color: #9a6700; font-weight: 600; }
+    .uncond { color: #1a7f37; font-weight: 600; }
+    code { background: #f6f8fa; padding: 0.1rem 0.3rem; }
+  </style>
+</head>
+<body>
+<h1>IAM privilege-escalation report</h1>
+<p>Account <code>{{ report.account_id }}</code> &middot; scan time {{ report.scan_time }}</p>
+<div class="summary">
+  <div class="stat"><strong>{{ report.summary.principals }}</strong>principals</div>
+  <div class="stat"><strong>{{ report.summary.roles }}</strong>roles</div>
+  <div class="stat"><strong>{{ report.summary.admin_paths }}</strong>admin paths</div>
+  <div class="stat"><strong>{{ report.summary.unconditional_admin_paths }}</strong>unconditional</div>
+</div>
+
+{% if report.paths %}
+<table>
+  <tr><th>#</th><th>Score</th><th>Start</th><th>End</th><th>Hops</th><th>Conditioned</th></tr>
+  {% for path in report.paths %}
+  <tr>
+    <td>{{ path.rank }}</td>
+    <td>{{ path.score }}</td>
+    <td><code>{{ path.start_name }}</code></td>
+    <td><code>{{ path.end }}</code></td>
+    <td>{{ path.hops | map(attribute='primitive') | join(' &rarr; ') | safe }}</td>
+    <td>{% if path.conditioned %}<span class="cond">yes</span>{% else %}<span class="uncond">no</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+
+{% for path in report.paths %}
+<div class="path">
+  <h2>#{{ path.rank }} {{ path.start_name }} &rarr; {{ path.end }} (score {{ path.score }})</h2>
+  <ol>
+    {% for hop in path.hops %}
+    <li><strong>{{ hop.primitive }} {{ hop.title }}</strong> &mdash; <code>{{ hop.permission }}</code> on <code>{{ hop.target }}</code></li>
+    {% endfor %}
+  </ol>
+  {% if path.evidence %}<p>Evidence: {{ path.evidence | join('; ') }}</p>{% endif %}
+  <p>Remediation:</p>
+  <ul>{% for item in path.remediation %}<li>{{ item }}</li>{% endfor %}</ul>
+</div>
+{% endfor %}
+{% else %}
+<p>No admin path found.</p>
+{% endif %}
+</body>
+</html>

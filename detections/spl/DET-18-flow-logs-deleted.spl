@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail eventSource="ec2.amazonaws.com" (eventName="DeleteFlowLogs" OR eventName="CreateFlowLogs")
+| table _time userIdentity.arn eventName requestParameters

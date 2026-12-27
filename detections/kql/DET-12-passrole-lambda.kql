@@ -1,0 +1,4 @@
+AWSCloudTrail
+| where eventName in ("PassRole", "CreateFunction", "InvokeFunction")
+| summarize Actions=make_list(eventName) by userIdentity_arn, bin(TimeGenerated, 10m)
+| where Actions has "PassRole" and Actions has "CreateFunction"

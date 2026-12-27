@@ -1,0 +1,8 @@
+# Optional. The lab defaults to local state; uncomment to keep state in S3.
+# terraform {
+#   backend "s3" {
+#     bucket = "REPLACE-with-your-state-bucket"
+#     key    = "cloud-threat-lab/terraform.tfstate"
+#     region = "ap-south-1"
+#   }
+# }

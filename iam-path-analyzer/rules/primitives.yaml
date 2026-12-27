@@ -1,0 +1,147 @@
+version: 1
+primitives:
+  - id: P1
+    title: CreateAccessKey
+    permission: iam:CreateAccessKey
+    target: other_user
+    result: access_key_for_target
+    weight: 5
+    mitigation: "Scope iam:CreateAccessKey to self only, or deny it; add a permissions boundary."
+  - id: P2
+    title: CreateLoginProfile
+    permission: iam:CreateLoginProfile
+    target: other_user
+    result: console_password_for_target
+    weight: 5
+    mitigation: "Remove iam:CreateLoginProfile except for a break-glass admin role."
+  - id: P3
+    title: UpdateLoginProfile
+    permission: iam:UpdateLoginProfile
+    target: other_user
+    result: console_password_for_target
+    weight: 5
+    mitigation: "Remove iam:UpdateLoginProfile from non-admin principals."
+  - id: P4
+    title: PutUserPolicy
+    permission: iam:PutUserPolicy
+    target: user_self_or_other
+    result: inline_policy_on_user
+    weight: 5
+    mitigation: "Remove iam:PutUserPolicy; use a change-controlled policy pipeline."
+  - id: P5
+    title: PutGroupPolicy
+    permission: iam:PutGroupPolicy
+    target: group_in
+    result: inline_policy_on_group
+    weight: 4
+    mitigation: "Remove iam:PutGroupPolicy; restrict group policy edits to automation roles."
+  - id: P6
+    title: PutRolePolicy
+    permission: iam:PutRolePolicy
+    target: role_assumable_or_passable
+    result: inline_policy_on_role
+    weight: 4
+    mitigation: "Remove iam:PutRolePolicy from non-admin principals."
+  - id: P7
+    title: AttachUserPolicy
+    permission: iam:AttachUserPolicy
+    target: user_self_or_other
+    result: managed_policy_on_user
+    weight: 4
+    mitigation: "Remove iam:AttachUserPolicy; only a deployment role should attach policies."
+  - id: P8
+    title: AttachGroupPolicy
+    permission: iam:AttachGroupPolicy
+    target: group_in
+    result: managed_policy_on_group
+    weight: 4
+    mitigation: "Remove iam:AttachGroupPolicy from non-admin principals."
+  - id: P9
+    title: AttachRolePolicy
+    permission: iam:AttachRolePolicy
+    target: role_assumable_or_passable
+    result: managed_policy_on_role
+    weight: 4
+    mitigation: "Remove iam:AttachRolePolicy from non-admin principals."
+  - id: P10
+    title: AddUserToGroup
+    permission: iam:AddUserToGroup
+    target: privileged_group
+    result: group_membership
+    weight: 4
+    mitigation: "Remove iam:AddUserToGroup from non-admin principals."
+  - id: P11
+    title: CreatePolicyVersion
+    permission: iam:CreatePolicyVersion
+    target: attached_managed_policy
+    result: new_policy_version
+    weight: 3
+    mitigation: "Restrict iam:CreatePolicyVersion on policies used by non-admin principals."
+  - id: P12
+    title: SetDefaultPolicyVersion
+    permission: iam:SetDefaultPolicyVersion
+    target: attached_managed_policy
+    result: default_policy_version
+    weight: 4
+    mitigation: "Remove iam:SetDefaultPolicyVersion from non-admin principals."
+  - id: P13
+    title: UpdateAssumeRolePolicy
+    permission: iam:UpdateAssumeRolePolicy
+    target: role
+    result: trust_for_attacker
+    weight: 4
+    mitigation: "Remove iam:UpdateAssumeRolePolicy from non-admin principals; alert on it (DET-03)."
+  - id: P14
+    title: PassRole + CreateFunction
+    permission: iam:PassRole
+    secondary_permission: lambda:CreateFunction
+    target: passable_role
+    result: lambda_runs_as_role
+    weight: 2
+    mitigation: "Remove iam:PassRole on privileged roles; tag and condition it with iam:PassedToService."
+  - id: P15
+    title: PassRole to EC2
+    permission: iam:PassRole
+    secondary_permission: ec2:RunInstances
+    target: passable_instance_role
+    result: instance_credentials
+    weight: 2
+    mitigation: "Restrict iam:PassRole to specific service roles with aws:PassedToService conditions."
+  - id: P16
+    title: PassRole to CloudFormation
+    permission: iam:PassRole
+    secondary_permission: cloudformation:CreateStack
+    target: passable_role
+    result: stack_runs_as_role
+    weight: 2
+    mitigation: "Restrict iam:PassRole to specific service roles."
+  - id: P17
+    title: PassRole to another service
+    permission: iam:PassRole
+    secondary_permission: datapipeline:CreatePipeline
+    target: passable_role
+    result: service_runs_as_role
+    weight: 1
+    mitigation: "Restrict iam:PassRole to specific service roles."
+  - id: P18
+    title: UpdateFunctionCode
+    permission: lambda:UpdateFunctionCode
+    target: privileged_lambda_role
+    result: code_runs_as_privileged_role
+    weight: 4
+    mitigation: "Restrict iam:UpdateFunctionCode to the deploy role; protect Lambda code signing."
+  - id: P19
+    title: AssumeRole
+    permission: sts:AssumeRole
+    target: trusted_role
+    result: role_session
+    weight: 3
+    mitigation: "Tighten the role trust policy principal and add an ExternalId or MFA condition."
+  - id: P20
+    title: Permissions boundary removal
+    permission: iam:DeleteUserPermissionsBoundary
+    secondary_permission: iam:DeleteRolePermissionsBoundary
+    target: self_or_role
+    result: boundary_removed
+    weight: 2
+    mitigation: "Protect permissions boundaries with a boundary on the boundary editor."

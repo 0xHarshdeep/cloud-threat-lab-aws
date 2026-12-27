@@ -1,0 +1,5 @@
+AWSCloudTrail
+| where eventSource == "signin.amazonaws.com" and eventName == "ConsoleLogin"
+| extend mfa = tostring(additionalEventData.MFAUsed)
+| where mfa == "No"
+| project TimeGenerated, userIdentity_arn, mfa, sourceIPAddress, userAgent, responseElements

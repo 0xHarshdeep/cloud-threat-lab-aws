@@ -1,0 +1,3 @@
+index=aws sourcetype=aws:cloudtrail (eventName="PassRole" OR eventName="CreateFunction" OR eventName="InvokeFunction")
+| stats values(eventName) as actions by userIdentity.arn span=10m
+| where actions="*PassRole*" AND actions="*CreateFunction*"

@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail eventSource="sts.amazonaws.com" eventName="AssumeRole" userIdentity.type="AssumedRole"
+| table _time userIdentity.arn requestParameters.roleArn sourceIPAddress

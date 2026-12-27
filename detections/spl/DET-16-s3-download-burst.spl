@@ -1,0 +1,3 @@
+index=aws sourcetype=aws:cloudtrail eventName="GetObject"
+| stats count as gets dc(requestParameters.key) as objects by userIdentity.arn span=5m
+| where gets>=20

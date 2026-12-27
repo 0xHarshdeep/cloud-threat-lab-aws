@@ -1,0 +1,3 @@
+index=aws sourcetype=aws:cloudtrail eventSource="iam.amazonaws.com"
+(eventName="CreateUser" OR eventName="CreateLoginProfile" OR eventName="AttachUserPolicy")
+| stats values(eventName) as events by requestParameters.userName, _time

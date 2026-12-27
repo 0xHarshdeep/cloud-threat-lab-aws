@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail eventName="UpdateAssumeRolePolicy"
+| table _time userIdentity.userName requestParameters.roleName sourceIPAddress

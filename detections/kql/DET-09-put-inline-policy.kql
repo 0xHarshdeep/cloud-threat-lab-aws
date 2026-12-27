@@ -1,0 +1,3 @@
+AWSCloudTrail
+| where eventName in ("PutUserPolicy", "PutRolePolicy", "PutGroupPolicy")
+| project TimeGenerated, userIdentity_arn, requestParameters.userName, requestParameters.policyName, requestParameters.policyDocument

@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail eventName="CreateLoginProfile"
+| table _time userIdentity.userName requestParameters.userName sourceIPAddress

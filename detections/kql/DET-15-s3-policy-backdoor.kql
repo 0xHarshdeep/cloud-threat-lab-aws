@@ -1,0 +1,3 @@
+AWSCloudTrail
+| where eventName == "PutBucketPolicy"
+| where tostring(requestParameters.bucketPolicy) contains '"Principal":"*"' or tostring(requestParameters.bucketPolicy) contains '"Principal": "*"'

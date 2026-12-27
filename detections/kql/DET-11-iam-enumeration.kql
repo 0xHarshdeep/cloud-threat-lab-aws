@@ -1,0 +1,5 @@
+AWSCloudTrail
+| where eventSource == "iam.amazonaws.com"
+| where eventName matches regex "^(List|Get|Generate)"
+| summarize api_calls=count(), distinct_apis=dcount(eventName) by userIdentity_arn, bin(TimeGenerated, 5m)
+| where api_calls >= 10 and distinct_apis >= 6

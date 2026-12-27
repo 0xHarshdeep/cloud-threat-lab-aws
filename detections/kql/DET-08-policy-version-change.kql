@@ -1,0 +1,3 @@
+AWSCloudTrail
+| where eventName in ("CreatePolicyVersion", "SetDefaultPolicyVersion")
+| project TimeGenerated, userIdentity_arn, requestParameters.policyArn, requestParameters.versionId

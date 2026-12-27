@@ -1,0 +1,4 @@
+AWSCloudTrail
+| where eventSource == "sts.amazonaws.com" and eventName == "AssumeRole"
+| where userIdentity_type == "AssumedRole"
+| project TimeGenerated, userIdentity_arn, requestParameters, sourceIPAddress

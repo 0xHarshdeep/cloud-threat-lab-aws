@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail (eventName="PutUserPolicy" OR eventName="PutRolePolicy" OR eventName="PutGroupPolicy")
+| table _time userIdentity.userName requestParameters.userName requestParameters.policyName requestParameters.policyDocument

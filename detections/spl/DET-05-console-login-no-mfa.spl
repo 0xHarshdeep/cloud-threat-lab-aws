@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail eventSource="signin.amazonaws.com" eventName="ConsoleLogin" additionalEventData.MFAUsed="No"
+| table _time userIdentity.userName sourceIPAddress userAgent responseElements.ConsoleLogin

@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail eventName="PutBucketPolicy" requestParameters.bucketPolicy="*Principal*"
+| table _time userIdentity.arn requestParameters.bucketName

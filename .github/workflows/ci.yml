@@ -1,0 +1,34 @@
+name: ci
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  offline-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+      - name: Terraform fmt and validate
+        run: |
+          terraform fmt -check -recursive terraform
+          terraform -chdir=terraform/envs/lab init -backend=false -input=false
+          terraform -chdir=terraform/envs/lab validate
+      - name: Analyzer tests
+        run: python -m pytest iam-path-analyzer/tests -q
+      - name: Detection local tests
+        run: python -m pytest detections/tests -q
+      - name: Normalizer smoke test
+        run: python -m pytest ingest/tests -q

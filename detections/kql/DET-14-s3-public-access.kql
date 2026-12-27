@@ -1,0 +1,8 @@
+AWSCloudTrail
+| where eventSource == "s3.amazonaws.com"
+| where eventName in ("PutBucketAcl", "PutBucketPolicy", "DeletePublicAccessBlock", "PutBucketPublicAccessBlock")
+| extend bucket = tostring(requestParameters.bucketName),
+         acl = tostring(requestParameters.x-amz-acl),
+         policy = tostring(requestParameters.bucketPolicy)
+| where acl in ("public-read", "public-read-write") or policy has "Principal"
+| project TimeGenerated, userIdentity_arn, bucket, eventName, acl, sourceIPAddress

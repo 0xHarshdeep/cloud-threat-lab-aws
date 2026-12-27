@@ -1,0 +1,64 @@
+# Stratus Red Team attacks for the lab.
+# IDs are version-dependent: confirm with `stratus red team list --platform aws`
+# before the first run (field `stratus_id`). `cleanup` runs `stratus red team cleanup <id>`.
+attacks:
+  - id: 1
+    name: Create access key for another user
+    stratus_id: aws.persistence.iam-create-access-key
+    expected_rule: DET-01
+    technique: T1098.001
+  - id: 2
+    name: Create admin user and attach admin policy
+    stratus_id: aws.persistence.iam-create-admin-user
+    expected_rule: DET-02
+    technique: T1136.003
+  - id: 3
+    name: Backdoor an existing role trust policy
+    stratus_id: aws.persistence.iam-backdoor-role
+    expected_rule: DET-03
+    technique: T1098.003
+  - id: 4
+    name: Create login profile for a user
+    stratus_id: aws.persistence.iam-create-user-login-profile
+    expected_rule: DET-04
+    technique: T1098.003
+  - id: 5
+    name: Console login without MFA
+    stratus_id: aws.initial-access.console-login-without-mfa
+    expected_rule: DET-05
+    technique: T1078.004
+  - id: 7
+    name: Attach admin managed policy to user
+    stratus_id: aws.privilege-escalation.iam-attach-user-policy-admin
+    expected_rule: DET-07
+    technique: T1098.003
+  - id: 8
+    name: Create new policy version (self-escalation)
+    stratus_id: aws.privilege-escalation.iam-create-policy-version
+    expected_rule: DET-08
+    technique: T1098.003
+  - id: 15
+    name: Backdoor S3 bucket policy
+    stratus_id: aws.exfiltration.s3-backdoor-bucket-policy
+    expected_rule: DET-15
+    technique: T1530
+  - id: 17
+    name: Disable CloudTrail logging
+    stratus_id: aws.defense-evasion.cloudtrail-stop
+    expected_rule: DET-17
+    technique: T1562.008
+  - id: 18
+    name: Delete VPC flow logs
+    stratus_id: aws.defense-evasion.vpc-remove-flow-logs
+    expected_rule: DET-18
+    technique: T1562.008
+  - id: 19
+    name: Retrieve SSM secure string parameters
+    stratus_id: aws.credential-access.ssm-retrieve-securestring-parameters
+    expected_rule: DET-19
+    technique: T1552.001
+  - id: 20
+    name: Retrieve Secrets Manager secrets
+    stratus_id: aws.credential-access.secretsmanager-retrieve-secrets
+    expected_rule: DET-19
+    technique: T1552.001

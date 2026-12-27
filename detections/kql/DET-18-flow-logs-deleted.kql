@@ -1,0 +1,4 @@
+AWSCloudTrail
+| where eventSource == "ec2.amazonaws.com"
+| where eventName in ("DeleteFlowLogs", "CreateFlowLogs")
+| project TimeGenerated, userIdentity_arn, eventName, requestParameters, sourceIPAddress

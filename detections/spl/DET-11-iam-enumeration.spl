@@ -1,0 +1,3 @@
+index=aws sourcetype=aws:cloudtrail eventSource="iam.amazonaws.com" (eventName="List*" OR eventName="Get*" OR eventName="Generate*")
+| stats count as api_calls dc(eventName) as distinct_apis by userIdentity.arn span=5m
+| where api_calls>=10 AND distinct_apis>=6

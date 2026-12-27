@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail userIdentity.type="Root"
+| table _time eventSource eventName sourceIPAddress userAgent errorCode

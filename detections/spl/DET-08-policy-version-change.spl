@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail (eventName="CreatePolicyVersion" OR eventName="SetDefaultPolicyVersion")
+| table _time userIdentity.userName requestParameters.policyArn requestParameters.versionId

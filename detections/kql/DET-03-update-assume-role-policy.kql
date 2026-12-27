@@ -1,0 +1,3 @@
+AWSCloudTrail
+| where eventName == "UpdateAssumeRolePolicy"
+| project TimeGenerated, userIdentity_arn, requestParameters.roleName, requestParameters.policyDocument, sourceIPAddress

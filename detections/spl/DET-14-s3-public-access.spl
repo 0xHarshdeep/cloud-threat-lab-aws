@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail eventSource="s3.amazonaws.com" (eventName="PutBucketAcl" OR eventName="PutBucketPolicy" OR eventName="DeletePublicAccessBlock" OR eventName="PutBucketPublicAccessBlock")
+| table _time userIdentity.arn eventName requestParameters.bucketName requestParameters.x-amz-acl sourceIPAddress

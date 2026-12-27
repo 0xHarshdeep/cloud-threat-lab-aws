@@ -1,0 +1,2 @@
+index=aws sourcetype=aws:cloudtrail eventName="UpdateFunctionCode"
+| table _time userIdentity.arn requestParameters.functionName sourceIPAddress

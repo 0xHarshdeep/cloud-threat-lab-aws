@@ -1,0 +1,89 @@
+{
+  "widgets": [
+    {
+      "type": "log",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "IAM write events (last 6h)",
+        "region": "ap-south-1",
+        "stat": "Count",
+        "view": "table",
+        "query": "SOURCE '/aws/cloudtrail/lab' | fields @timestamp, userIdentity.arn as caller, eventName, requestParameters.userName as target, sourceIPAddress | filter eventSource = 'iam.amazonaws.com' and eventName in ['CreateUser', 'CreateAccessKey', 'UpdateAssumeRolePolicy', 'PutUserPolicy', 'AttachUserPolicy', 'AddUserToGroup', 'CreatePolicyVersion', 'CreateLoginProfile'] | sort @timestamp desc | limit 50"
+      }
+    },
+    {
+      "type": "log",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Console logins by MFA flag",
+        "region": "ap-south-1",
+        "stat": "Count",
+        "view": "table",
+        "query": "SOURCE '/aws/cloudtrail/lab' | fields @timestamp, userIdentity.userName as user, additionalEventData.MFAUsed as mfa, sourceIPAddress, responseElements.ConsoleLogin as result | filter eventSource = 'signin.amazonaws.com' and eventName = 'ConsoleLogin' | sort @timestamp desc | limit 50"
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "S3 bucket policy / ACL changes",
+        "region": "ap-south-1",
+        "stat": "Count",
+        "view": "table",
+        "query": "SOURCE '/aws/cloudtrail/lab' | fields @timestamp, userIdentity.arn as actor, eventName, requestParameters.bucketName as bucket, requestParameters.x-amz-acl as acl, sourceIPAddress | filter eventSource = 's3.amazonaws.com' and eventName in ['PutBucketAcl', 'PutBucketPolicy', 'DeletePublicAccessBlock', 'PutBucketPublicAccessBlock'] | sort @timestamp desc | limit 50"
+      }
+    },
+    {
+      "type": "log",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "CloudTrail control-plane changes",
+        "region": "ap-south-1",
+        "stat": "Count",
+        "view": "table",
+        "query": "SOURCE '/aws/cloudtrail/lab' | fields @timestamp, userIdentity.arn as actor, eventName, requestParameters.name as trail, sourceIPAddress | filter eventSource = 'cloudtrail.amazonaws.com' and eventName in ['StopLogging', 'DeleteTrail', 'UpdateTrail'] | sort @timestamp desc | limit 50"
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "AssumeRole by caller and role",
+        "region": "ap-south-1",
+        "stat": "Count",
+        "view": "table",
+        "query": "SOURCE '/aws/cloudtrail/lab' | fields @timestamp, userIdentity.arn as caller, requestParameters.roleArn as role, sourceIPAddress | filter eventSource = 'sts.amazonaws.com' and eventName = 'AssumeRole' | stats count(*) as calls by caller, role | sort calls desc | limit 50"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Billing - EstimatedCharges (us-east-1 only)",
+        "region": "us-east-1",
+        "view": "timeSeries",
+        "metrics": [["AWS/Billing", "EstimatedCharges", "Currency", "USD"]],
+        "stat": "Maximum",
+        "period": 21600
+      }
+    }
+  ]
+}

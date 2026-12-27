@@ -1,0 +1,10 @@
+[project]
+name = "iam-path-analyzer"
+version = "1.0.0"
+description = "Rank IAM privilege-escalation paths to admin from an account authorization export"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6.0", "Jinja2>=3.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

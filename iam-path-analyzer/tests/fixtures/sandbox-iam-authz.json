@@ -1,0 +1,94 @@
+{
+  "account_id": "111122223333",
+  "UserDetailList": [
+    {
+      "Path": "/",
+      "UserName": "lab-admin",
+      "Arn": "arn:aws:iam::111122223333:user/lab-admin",
+      "GroupList": ["lab-group"],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": []
+    },
+    {
+      "Path": "/",
+      "UserName": "lab-dev",
+      "Arn": "arn:aws:iam::111122223333:user/lab-dev",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "lab-dev-policy",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {"Sid": "EscalateViaUsers", "Effect": "Allow", "Action": ["iam:CreateAccessKey", "iam:CreateLoginProfile", "iam:UpdateLoginProfile", "iam:PutUserPolicy", "iam:AttachUserPolicy", "iam:AddUserToGroup"], "Resource": "*"},
+              {"Sid": "AssumeLow", "Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "*"},
+              {"Sid": "PassRole", "Effect": "Allow", "Action": "iam:PassRole", "Resource": "arn:aws:iam::111122223333:role/lab-lambda-role"},
+              {"Sid": "Lambda", "Effect": "Allow", "Action": ["lambda:CreateFunction", "lambda:InvokeFunction", "lambda:UpdateFunctionCode"], "Resource": "*"}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Path": "/",
+      "UserName": "lab-target",
+      "Arn": "arn:aws:iam::111122223333:user/lab-target",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "lab-target-policy",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [{"Sid": "ReadOwn", "Effect": "Allow", "Action": ["iam:GetUser", "iam:ListAccessKeys"], "Resource": "*"}]
+          }
+        }
+      ]
+    }
+  ],
+  "GroupDetailList": [
+    {
+      "Path": "/",
+      "GroupName": "lab-group",
+      "Arn": "arn:aws:iam::111122223333:group/lab-group",
+      "AttachedManagedPolicies": [{"PolicyName": "AdministratorAccess", "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"}],
+      "GroupPolicyList": []
+    }
+  ],
+  "RoleDetailList": [
+    {
+      "Path": "/",
+      "RoleName": "lab-role-low",
+      "Arn": "arn:aws:iam::111122223333:role/lab-role-low",
+      "AssumeRolePolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::111122223333:user/lab-dev"}, "Action": "sts:AssumeRole"}]},
+      "RolePolicyList": [{"PolicyName": "assume-mid", "PolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "arn:aws:iam::111122223333:role/lab-role-mid"}]}}],
+      "AttachedManagedPolicies": []
+    },
+    {
+      "Path": "/",
+      "RoleName": "lab-role-mid",
+      "Arn": "arn:aws:iam::111122223333:role/lab-role-mid",
+      "AssumeRolePolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::111122223333:role/lab-role-low"}, "Action": "sts:AssumeRole"}]},
+      "RolePolicyList": [{"PolicyName": "assume-admin", "PolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "sts:AssumeRole", "Resource": "arn:aws:iam::111122223333:role/lab-role-admin"}]}}],
+      "AttachedManagedPolicies": []
+    },
+    {
+      "Path": "/",
+      "RoleName": "lab-role-admin",
+      "Arn": "arn:aws:iam::111122223333:role/lab-role-admin",
+      "AssumeRolePolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"AWS": "arn:aws:iam::111122223333:role/lab-role-mid"}, "Action": "sts:AssumeRole"}]},
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [{"PolicyName": "AdministratorAccess", "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"}]
+    },
+    {
+      "Path": "/",
+      "RoleName": "lab-lambda-role",
+      "Arn": "arn:aws:iam::111122223333:role/lab-lambda-role",
+      "AssumeRolePolicyDocument": {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}]},
+      "RolePolicyList": [],
+      "AttachedManagedPolicies": [{"PolicyName": "AdministratorAccess", "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"}]
+    }
+  ],
+  "Policies": []
+}

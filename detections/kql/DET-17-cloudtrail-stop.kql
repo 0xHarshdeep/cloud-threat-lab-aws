@@ -1,0 +1,4 @@
+AWSCloudTrail
+| where eventSource == "cloudtrail.amazonaws.com"
+| where eventName in ("StopLogging", "DeleteTrail", "UpdateTrail")
+| project TimeGenerated, userIdentity_arn, eventName, requestParameters.name, sourceIPAddress

@@ -1,0 +1,145 @@
+{
+  "scan_time": "2026-12-27T10:20:09Z",
+  "account_id": "111122223333",
+  "summary": {
+    "principals": 7,
+    "users": 3,
+    "roles": 4,
+    "groups": 1,
+    "admin_paths": 5,
+    "unconditional_admin_paths": 5
+  },
+  "paths": [
+    {
+      "rank": 1,
+      "score": 32,
+      "start": "arn:aws:iam::111122223333:role/lab-role-mid",
+      "start_name": "lab-role-mid",
+      "end": "lab-role-admin",
+      "hops": [
+        {
+          "primitive": "P19",
+          "title": "AssumeRole",
+          "permission": "sts:AssumeRole",
+          "target": "lab-role-admin"
+        }
+      ],
+      "conditioned": false,
+      "evidence": [
+        "policy: assume-admin"
+      ],
+      "remediation": [
+        "Tighten the role trust policy principal and add an ExternalId or MFA condition."
+      ]
+    },
+    {
+      "rank": 2,
+      "score": 31,
+      "start": "arn:aws:iam::111122223333:user/lab-dev",
+      "start_name": "lab-dev",
+      "end": "lab-lambda-role",
+      "hops": [
+        {
+          "primitive": "P14",
+          "title": "PassRole + CreateFunction",
+          "permission": "iam:PassRole + lambda:CreateFunction",
+          "target": "lab-lambda-role"
+        }
+      ],
+      "conditioned": false,
+      "evidence": [
+        "policy: lab-dev-policy (PassRole)"
+      ],
+      "remediation": [
+        "Remove iam:PassRole on privileged roles; tag and condition it with iam:PassedToService."
+      ]
+    },
+    {
+      "rank": 3,
+      "score": 31,
+      "start": "arn:aws:iam::111122223333:role/lab-role-low",
+      "start_name": "lab-role-low",
+      "end": "lab-role-admin",
+      "hops": [
+        {
+          "primitive": "P19",
+          "title": "AssumeRole",
+          "permission": "sts:AssumeRole",
+          "target": "lab-role-mid"
+        },
+        {
+          "primitive": "P19",
+          "title": "AssumeRole",
+          "permission": "sts:AssumeRole",
+          "target": "lab-role-admin"
+        }
+      ],
+      "conditioned": false,
+      "evidence": [
+        "policy: assume-admin",
+        "policy: assume-mid"
+      ],
+      "remediation": [
+        "Tighten the role trust policy principal and add an ExternalId or MFA condition."
+      ]
+    },
+    {
+      "rank": 4,
+      "score": 30,
+      "start": "arn:aws:iam::111122223333:user/lab-dev",
+      "start_name": "lab-dev",
+      "end": "lab-role-admin",
+      "hops": [
+        {
+          "primitive": "P19",
+          "title": "AssumeRole",
+          "permission": "sts:AssumeRole",
+          "target": "lab-role-low"
+        },
+        {
+          "primitive": "P19",
+          "title": "AssumeRole",
+          "permission": "sts:AssumeRole",
+          "target": "lab-role-mid"
+        },
+        {
+          "primitive": "P19",
+          "title": "AssumeRole",
+          "permission": "sts:AssumeRole",
+          "target": "lab-role-admin"
+        }
+      ],
+      "conditioned": false,
+      "evidence": [
+        "policy: assume-admin",
+        "policy: assume-mid",
+        "policy: lab-dev-policy (AssumeLow)"
+      ],
+      "remediation": [
+        "Tighten the role trust policy principal and add an ExternalId or MFA condition."
+      ]
+    },
+    {
+      "rank": 5,
+      "score": 24,
+      "start": "arn:aws:iam::111122223333:user/lab-dev",
+      "start_name": "lab-dev",
+      "end": "lab-dev (self-admin)",
+      "hops": [
+        {
+          "primitive": "P4",
+          "title": "PutUserPolicy",
+          "permission": "iam:PutUserPolicy",
+          "target": "lab-dev (self-admin)"
+        }
+      ],
+      "conditioned": false,
+      "evidence": [
+        "policy: lab-dev-policy (EscalateViaUsers)"
+      ],
+      "remediation": [
+        "Remove iam:PutUserPolicy; use a change-controlled policy pipeline."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,371 @@
+version: 1
+rules:
+- id: DET-01
+  title: Access key created for another user
+  severity: high
+  attack: 1
+  technique: T1098.001
+  event_source: iam.amazonaws.com
+  event_names:
+  - CreateAccessKey
+  actor_field: userIdentity.userName
+  target_field: requestParameters.userName
+  condition: actor_ne_target
+  files:
+  - cloudwatch_insights/DET-01-create-access-key.cwl
+  - kql/DET-01-create-access-key.kql
+  - spl/DET-01-create-access-key.spl
+  false_positives: Self key rotation (actor == target) is excluded by actor != target.
+- id: DET-02
+  title: New IAM user created and given admin
+  severity: high
+  attack: 2
+  technique: T1136.003
+  event_source: iam.amazonaws.com
+  event_names:
+  - CreateUser
+  - CreateLoginProfile
+  - AttachUserPolicy
+  condition: sequence
+  files:
+  - cloudwatch_insights/DET-02-new-admin-user.cwl
+  - kql/DET-02-new-admin-user.kql
+  - spl/DET-02-new-admin-user.spl
+  false_positives: Terraform operator ARN; exclude automation role during deploys.
+  aggregate:
+    window_minutes: 10
+    group_by:
+    - requestParameters.userName
+    requires_events:
+    - CreateUser
+    - AttachUserPolicy
+- id: DET-03
+  title: Role trust policy modified
+  severity: high
+  attack: 3
+  technique: T1098.003
+  event_source: iam.amazonaws.com
+  event_names:
+  - UpdateAssumeRolePolicy
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-03-update-assume-role-policy.cwl
+  - kql/DET-03-update-assume-role-policy.kql
+  - spl/DET-03-update-assume-role-policy.spl
+  false_positives: Legitimate trust-policy edits by infra automation.
+- id: DET-04
+  title: Login profile created for a user
+  severity: medium
+  attack: 4
+  technique: T1098.003
+  event_source: iam.amazonaws.com
+  event_names:
+  - CreateLoginProfile
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-04-create-login-profile.cwl
+  - kql/DET-04-create-login-profile.kql
+  - spl/DET-04-create-login-profile.spl
+  false_positives: Console-enablement scripts; rare in steady state.
+- id: DET-05
+  title: Console login without MFA
+  severity: high
+  attack: 5
+  technique: T1078.004
+  event_source: signin.amazonaws.com
+  event_names:
+  - ConsoleLogin
+  field_checks:
+  - field: additionalEventData.MFAUsed
+    equals: 'No'
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-05-console-login-no-mfa.cwl
+  - kql/DET-05-console-login-no-mfa.kql
+  - spl/DET-05-console-login-no-mfa.spl
+  false_positives: Users without MFA configured (should not exist in prod).
+- id: DET-06
+  title: AssumeRole by a role session or multiple roles
+  severity: medium
+  attack: 6
+  technique: T1078.004
+  event_source: sts.amazonaws.com
+  event_names:
+  - AssumeRole
+  field_checks:
+  - field: userIdentity.type
+    equals: AssumedRole
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-06-assume-role-chain.cwl
+  - kql/DET-06-assume-role-chain.kql
+  - spl/DET-06-assume-role-chain.spl
+  false_positives: CI/CD roles routinely assume other roles; the chain signal needs multiple roles in a window.
+- id: DET-07
+  title: Admin policy attached to a user
+  severity: high
+  attack: 7
+  technique: T1098.003
+  event_source: iam.amazonaws.com
+  event_names:
+  - AttachUserPolicy
+  field_checks:
+  - field: requestParameters.policyArn
+    contains: AdministratorAccess
+  files:
+  - cloudwatch_insights/DET-07-attach-admin-policy.cwl
+  - kql/DET-07-attach-admin-policy.kql
+  - spl/DET-07-attach-admin-policy.spl
+  false_positives: Break-glass admin grant by a human; should be ticketed.
+- id: DET-08
+  title: Policy version created or default version changed
+  severity: medium
+  attack: 8
+  technique: T1098.003
+  event_source: iam.amazonaws.com
+  event_names:
+  - CreatePolicyVersion
+  - SetDefaultPolicyVersion
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-08-policy-version-change.cwl
+  - kql/DET-08-policy-version-change.kql
+  - spl/DET-08-policy-version-change.spl
+  false_positives: Policy-as-code pipelines that version policies.
+- id: DET-09
+  title: Inline policy put on user, role or group
+  severity: medium
+  attack: 9
+  technique: T1098.003
+  event_source: iam.amazonaws.com
+  event_names:
+  - PutUserPolicy
+  - PutRolePolicy
+  - PutGroupPolicy
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-09-put-inline-policy.cwl
+  - kql/DET-09-put-inline-policy.kql
+  - spl/DET-09-put-inline-policy.spl
+  false_positives: Terraform or scripts writing inline policies.
+- id: DET-10
+  title: User added to a privileged group
+  severity: high
+  attack: 10
+  technique: T1098.003
+  event_source: iam.amazonaws.com
+  event_names:
+  - AddUserToGroup
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-10-add-user-to-group.cwl
+  - kql/DET-10-add-user-to-group.kql
+  - spl/DET-10-add-user-to-group.spl
+  false_positives: Onboarding automation adding users to groups; filter on admin groups.
+- id: DET-11
+  title: IAM enumeration burst
+  severity: low
+  attack: 11
+  technique: T1087.004
+  event_source: iam.amazonaws.com
+  event_names:
+  - ListUsers
+  - ListRoles
+  - ListGroups
+  - ListPolicies
+  - ListAccessKeys
+  - GetUser
+  - GetRole
+  - GetAccountAuthorizationDetails
+  - GenerateCredentialReport
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-11-iam-enumeration.cwl
+  - kql/DET-11-iam-enumeration.kql
+  - spl/DET-11-iam-enumeration.spl
+  false_positives: Terraform refresh and console use do list calls; threshold tuned against baseline after live run.
+  aggregate:
+    window_minutes: 5
+    group_by:
+    - userIdentity.arn
+    count_gte: 10
+    distinct_gte:
+      field: eventName
+      value: 6
+- id: DET-12
+  title: PassRole followed by Lambda creation
+  severity: high
+  attack: 12
+  technique: T1098.003
+  event_source: iam.amazonaws.com|lambda.amazonaws.com
+  event_names:
+  - PassRole
+  - CreateFunction
+  - InvokeFunction
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-12-passrole-lambda.cwl
+  - kql/DET-12-passrole-lambda.kql
+  - spl/DET-12-passrole-lambda.spl
+  false_positives: Deploy role creating Lambda functions; exclude the deploy role.
+  aggregate:
+    window_minutes: 10
+    group_by:
+    - userIdentity.arn
+    requires_events:
+    - PassRole
+    - CreateFunction
+- id: DET-13
+  title: Lambda function code updated
+  severity: high
+  attack: 13
+  technique: T1098.003
+  event_source: lambda.amazonaws.com
+  event_names:
+  - UpdateFunctionCode
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-13-update-function-code.cwl
+  - kql/DET-13-update-function-code.kql
+  - spl/DET-13-update-function-code.spl
+  false_positives: CI/CD code deploys; exclude deploy role.
+- id: DET-14
+  title: S3 bucket ACL or public access block changed
+  severity: high
+  attack: 14
+  technique: T1530
+  event_source: s3.amazonaws.com
+  event_names:
+  - PutBucketAcl
+  - PutBucketPolicy
+  - DeletePublicAccessBlock
+  - PutBucketPublicAccessBlock
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-14-s3-public-access.cwl
+  - kql/DET-14-s3-public-access.kql
+  - spl/DET-14-s3-public-access.spl
+  false_positives: Private ACL updates by scripts; rule flags public ACLs, wildcard policy, or BPA removal.
+  any_checks:
+  - field: requestParameters.x-amz-acl
+    in:
+    - public-read
+    - public-read-write
+  - field: eventName
+    equals: DeletePublicAccessBlock
+  - field: requestParameters.bucketPolicy
+    contains_any:
+    - '"Principal":"*"'
+    - '"Principal": "*"'
+- id: DET-15
+  title: S3 bucket policy replaced with wildcard principal
+  severity: critical
+  attack: 15
+  technique: T1530
+  event_source: s3.amazonaws.com
+  event_names:
+  - PutBucketPolicy
+  field_checks:
+  - field: requestParameters.bucketPolicy
+    contains_any:
+    - '"Principal":"*"'
+    - '"Principal": "*"'
+  files:
+  - cloudwatch_insights/DET-15-s3-policy-backdoor.cwl
+  - kql/DET-15-s3-policy-backdoor.kql
+  - spl/DET-15-s3-policy-backdoor.spl
+  false_positives: Intentionally public static-site buckets; keep an allowlist.
+- id: DET-16
+  title: S3 object download burst
+  severity: medium
+  attack: 16
+  technique: T1530
+  event_source: s3.amazonaws.com
+  event_names:
+  - GetObject
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-16-s3-download-burst.cwl
+  - kql/DET-16-s3-download-burst.kql
+  - spl/DET-16-s3-download-burst.spl
+  false_positives: Threshold from baseline; requires S3 data events (paid) - known free-tier gap.
+  aggregate:
+    window_minutes: 5
+    group_by:
+    - userIdentity.arn
+    - requestParameters.bucketName
+    count_gte: 20
+- id: DET-17
+  title: CloudTrail stopped, deleted or updated
+  severity: critical
+  attack: 17
+  technique: T1562.008
+  event_source: cloudtrail.amazonaws.com
+  event_names:
+  - StopLogging
+  - DeleteTrail
+  - UpdateTrail
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-17-cloudtrail-stop.cwl
+  - kql/DET-17-cloudtrail-stop.kql
+  - spl/DET-17-cloudtrail-stop.spl
+  false_positives: Legitimate trail maintenance; should be change-controlled.
+- id: DET-18
+  title: VPC flow logs deleted
+  severity: high
+  attack: 18
+  technique: T1562.008
+  event_source: ec2.amazonaws.com
+  event_names:
+  - DeleteFlowLogs
+  - CreateFlowLogs
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-18-flow-logs-deleted.cwl
+  - kql/DET-18-flow-logs-deleted.kql
+  - spl/DET-18-flow-logs-deleted.spl
+  false_positives: Infrastructure automation recreating flow logs.
+- id: DET-19
+  title: Secrets or SSM parameter retrieval burst
+  severity: medium
+  attack:
+  - 19
+  - 20
+  technique: T1552.001
+  event_source: ssm.amazonaws.com|secretsmanager.amazonaws.com
+  event_names:
+  - GetParameter
+  - GetParameters
+  - GetParametersByPath
+  - GetSecretValue
+  - ListSecrets
+  - DescribeSecret
+  condition: any_of
+  files:
+  - cloudwatch_insights/DET-19-secrets-retrieval.cwl
+  - kql/DET-19-secrets-retrieval.kql
+  - spl/DET-19-secrets-retrieval.spl
+  false_positives: Application startup secret fetch; threshold tuned from baseline.
+  aggregate:
+    window_minutes: 5
+    group_by:
+    - userIdentity.arn
+    - sourceIPAddress
+    count_gte: 5
+- id: DET-20
+  title: Root account usage
+  severity: critical
+  attack: bonus
+  technique: T1078.004
+  event_source: '*'
+  event_names:
+  - '*'
+  field_checks:
+  - field: userIdentity.type
+    equals: Root
+  files:
+  - cloudwatch_insights/DET-20-root-usage.cwl
+  - kql/DET-20-root-usage.kql
+  - spl/DET-20-root-usage.spl
+  false_positives: Break-glass root use; should alert every time.

@@ -1,0 +1,3 @@
+AWSCloudTrail
+| where eventName == "AddUserToGroup"
+| project TimeGenerated, userIdentity_arn, requestParameters.groupName, requestParameters.userName

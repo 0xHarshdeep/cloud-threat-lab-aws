@@ -1,0 +1,4 @@
+index=aws sourcetype=aws:cloudtrail eventSource="iam.amazonaws.com" eventName="CreateAccessKey"
+| eval actor=userIdentity.userName, target=requestParameters.userName
+| where actor!=target
+| table _time actor target sourceIPAddress userAgent

@@ -1,0 +1,4 @@
+AWSCloudTrail
+| where eventName == "CreateLoginProfile"
+| extend target=tostring(requestParameters.userName)
+| project TimeGenerated, userIdentity_arn, target, sourceIPAddress

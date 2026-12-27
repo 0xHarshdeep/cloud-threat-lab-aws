@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AssumeMid",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "REPLACE_MID_ROLE_ARN"
+    }
+  ]
+}

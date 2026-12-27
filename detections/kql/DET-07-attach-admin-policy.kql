@@ -1,0 +1,3 @@
+AWSCloudTrail
+| where eventName == "AttachUserPolicy"
+| where tostring(requestParameters.policyArn) contains "AdministratorAccess"

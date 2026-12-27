@@ -1,0 +1,16 @@
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfplan
+terraform/envs/lab/terraform.tfvars
+terraform/envs/lab/.terraform.lock.hcl
+.terraform.lock.hcl
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+docs/evidence/raw/
+docs/evidence/exports/*.raw.json
+terraform/modules/detection-lambda/normalize.zip
+data/
